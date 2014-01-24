@@ -2,7 +2,7 @@
 
 Name:           gdk-pixbuf2
 Version:        2.28.2
-Release:        1%{?dist}
+Release:        4%{?dist}
 Summary:        An image loading library
 
 Group:          System Environment/Libraries
@@ -11,6 +11,8 @@ URL:            http://www.gt.org
 #VCS:           git:git://git.gnome.org/gdk-pixbuf
 Source0:        http://download.gnome.org/sources/gdk-pixbuf/2.28/gdk-pixbuf-%{version}.tar.xz
 
+# upstream fix
+Patch0: 0001-Make-update-cache-work-better.patch
 BuildRequires:  glib2-devel >= %{glib2_version}
 BuildRequires:  libpng-devel
 BuildRequires:  libjpeg-devel
@@ -54,6 +56,7 @@ for writing applications that are using gdk-pixbuf.
 
 %prep
 %setup -q -n gdk-pixbuf-%{version}
+%patch0 -p1
 
 %build
 (if ! test -x configure; then NOCONFIGURE=1 ./autogen.sh; CONFIGFLAGS=--enable-gtk-doc; fi;
@@ -117,6 +120,16 @@ fi
 
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 2.28.2-4
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 2.28.2-3
+- Mass rebuild 2013-12-27
+
+* Mon Nov 18 2013 Matthias Clasen <mclasen@redhat.com> - 2.28.2-2
+- Fix interaction between --update-cache and other args
+- Resolves: #1029796
+
 * Fri Jun  7 2013 Matthias Clasen <mclasen@redhat.com> - 2.28.2-1
 - Update to 2.28.2
 
