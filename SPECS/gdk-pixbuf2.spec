@@ -2,13 +2,17 @@
 
 Name:           gdk-pixbuf2
 Version:        2.36.12
-Release:        2%{?dist}
+Release:        5%{?dist}
 Summary:        An image loading library
 
 License:        LGPLv2+
 URL:            http://www.gtk.org
 #VCS:           git:git://git.gnome.org/gdk-pixbuf
 Source0:        http://download.gnome.org/sources/gdk-pixbuf/2.36/gdk-pixbuf-%{version}.tar.xz
+Source1:        bug753605-atsize.jpg
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1630565
+Patch0:         Turn-off-mmx-support.diff
 
 BuildRequires:  pkgconfig(gio-2.0) >= %{glib2_version}
 BuildRequires:  libpng-devel
@@ -25,6 +29,9 @@ Requires: glib2%{?_isa} >= %{glib2_version}
 
 # We also need MIME information at runtime
 Requires: shared-mime-info
+# Bootstrap requirements
+BuildRequires: autoconf automake libtool gtk-doc
+BuildRequires: gettext-autopoint
 
 # gdk-pixbuf was included in gtk2 until 2.21.2
 Conflicts: gtk2 <= 2.21.2
@@ -87,6 +94,7 @@ the functionality of the installed %{name} package.
 %autosetup -n gdk-pixbuf-%{version} -p1
 
 %build
+autoreconf -fi
 %configure                           \
         --with-x11                   \
         --with-libjasper             \
@@ -98,6 +106,8 @@ make %{?_smp_mflags}
 
 %install
 %make_install RUN_QUERY_LOADER_TEST=false
+
+cp -a ${RPM_SOURCE_DIR}/bug753605-atsize.jpg $RPM_BUILD_ROOT%{_libexecdir}/installed-tests/gdk-pixbuf
 
 # Remove unpackaged files
 rm $RPM_BUILD_ROOT%{_libdir}/*.la
@@ -169,6 +179,22 @@ gdk-pixbuf-query-loaders-%{__isa_bits} --update-cache
 
 
 %changelog
+* Thu Aug 29 2019 Benjamin Otte <otte@gnome.org> - 2.36.12-5
+- Disable mmx support
+  Resolves: #1630565
+
+* Fri Dec 14 2018 Ray Strode <rstrode@redhat.com> - 2.36.12-4
+- Install missing test image
+  Related: #1625683
+- Fix up tests.yml
+
+* Fri Dec 14 2018 Ray Strode <rstrode@redhat.com> - 2.36.12-3
+- rebuild
+
+* Mon Dec 10 2018 Josh Boyer <jwboyer@redhat.com> - 2.36.12-2
+- Rebuild for CET note fixes
+  Resolves: #1657310
+
 * Sun Apr 08 2018 Kalev Lember <klember@redhat.com> - 2.36.12-1
 - Update to 2.36.12
 
