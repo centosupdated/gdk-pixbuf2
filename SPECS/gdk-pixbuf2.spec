@@ -2,15 +2,19 @@
 
 Name:           gdk-pixbuf2
 Version:        2.42.6
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        An image loading library
 
 License:        LGPLv2+
 URL:            https://gitlab.gnome.org/GNOME/gdk-pixbuf
 Source0:        https://download.gnome.org/sources/gdk-pixbuf/2.42/gdk-pixbuf-%{version}.tar.xz
 
+Patch0:         gif-check-for-overflow.patch
+Patch1:         gif-lzw-code-size-overflow.patch
+
 BuildRequires:  docbook-style-xsl
 BuildRequires:  gettext
+BuildRequires:  git
 BuildRequires:  pkgconfig(gio-2.0) >= %{glib2_version}
 BuildRequires:  libpng-devel
 BuildRequires:  libjpeg-devel
@@ -57,7 +61,7 @@ The %{name}-tests package contains tests that can be used to verify
 the functionality of the installed %{name} package.
 
 %prep
-%autosetup -n gdk-pixbuf-%{version} -p1
+%autosetup -n gdk-pixbuf-%{version} -p1 -Sgit
 
 %build
 %meson \
@@ -117,6 +121,11 @@ gdk-pixbuf-query-loaders-%{__isa_bits} --update-cache
 %{_datadir}/installed-tests
 
 %changelog
+* Mon Oct 31 2022 Tomas Popela <tpopela@redhat.com> - 2.42.6-3
+- Backport fixes for CVE-2021-46829 and CVE-2021-44648
+- Resolves: rhbz#2115213
+- Resolves: rhbz#2044346
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 2.42.6-2
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
